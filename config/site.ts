@@ -820,10 +820,10 @@ const categoryList: NavCategory[] = [
         link: "https://vmake.ai"
       },
       {
-        title: "seedance2.ai",
+        title: "seevio.ai(原seedance2.ai)",
         icon: "/icons/seedance2.ai-favicon-large.ico",
         desc: "Create stunning AI videos with Seedance 2.0. Transform images and text into cinematic videos with advanced motion synthesis and professional quality.",
-        link: "https://seedance2.ai"
+        link: "https://seevio.ai"
       },
       {
         title: "seedance2.so",
