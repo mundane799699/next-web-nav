@@ -1,6 +1,6 @@
 "use client"
 
-import { ReactNode, useEffect, useMemo, useRef, useState } from "react"
+import { ReactNode, useEffect, useRef, useState } from "react"
 import Image from "next/image"
 import { AnimatePresence, motion } from "framer-motion"
 import {
@@ -18,14 +18,22 @@ import {
   Palette,
   Rocket
 } from "lucide-react"
-import { useConfigStore } from "@/stores"
+
+import {
+  getSectionIdByCategoryId,
+  isNavGroup,
+  navCategories,
+  NavIconName,
+  navSections,
+  siteConfig
+} from "@/config/site"
 
 interface SidebarProps {
   onLinkClick?: () => void
 }
 
-// 分组图标名 → lucide 组件映射
-const groupIcons: Record<string, LucideIcon> = {
+// 分组图标名 → lucide 组件映射（由 NavIconName 编译期强制覆盖所有图标）
+const groupIcons: Record<NavIconName, LucideIcon> = {
   Lightbulb,
   Gamepad2,
   Copy,
@@ -38,15 +46,7 @@ const groupIcons: Record<string, LucideIcon> = {
   Compass
 }
 
-// 平滑滚动到主内容区指定锚点（顶部留出 99px 给固定头部）
-const scrollToAnchor = (id: string) => {
-  const el = document.getElementById(id)
-  if (!el) return
-  const top = el.getBoundingClientRect().top + window.scrollY - 99
-  window.scrollTo({ top, behavior: "smooth" })
-}
-
-// 可复用的悬浮高亮行：统一处理 hover 背景动画与点击，内容由 children 决定
+// 可复用的高亮行：统一处理激活背景与点击，内容由 children 决定
 interface NavItemProps {
   active?: boolean
   onClick: () => void
@@ -61,80 +61,71 @@ function NavItem({ active, onClick, children }: NavItemProps) {
   )
 }
 
+function navigationFor(activeId: string) {
+  return { activeId, openSectionId: getSectionIdByCategoryId(activeId) ?? null }
+}
+
 export function Sidebar({ onLinkClick }: SidebarProps) {
-  const { groups } = useConfigStore()
-  const [activeId, setActiveId] = useState(0) // 当前高亮的二级分类（扁平序号）
-  const [openGroup, setOpenGroup] = useState(0) // 手风琴：当前展开的分组，-1 表示全部收起
-  // 点击滚动进行中：锁定高亮与自动展开，避免被途经分类覆盖、避免手风琴动画打断平滑滚动
-  const isClickScrolling = useRef(false)
-  const settleTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
+  const [{ activeId, openSectionId }, setNavigation] = useState(() => navigationFor(navCategories[0]?.id ?? ""))
+  const settleTimer = useRef<number | undefined>(undefined)
 
-  // 滚动停止 150ms 后解除锁定（点击滚动到位、或用户中途手动打断都适用）
-  const armUnlock = () => {
-    clearTimeout(settleTimer.current)
-    settleTimer.current = setTimeout(() => {
-      isClickScrolling.current = false
-    }, 150)
-  }
-
-  // 每个分组首个二级分类的扁平起始序号，用于和主内容区的 id 对应
-  const groupOffsets = useMemo(() => {
-    const offsets: number[] = []
-    let index = 0
-    groups.forEach((group) => {
-      offsets.push(index)
-      index += group.children.length
-    })
-    return offsets
-  }, [groups])
-
-  // 滚动监听：找出当前停留的二级分类
   useEffect(() => {
-    window.scrollTo({ top: 0, behavior: "instant" as ScrollBehavior })
+    const sections = document.querySelectorAll<HTMLElement>("#main [data-nav-category], #contact")
+    if (!sections.length) return
+    const offset = parseFloat(getComputedStyle(sections[0]).scrollMarginTop)
+
+    const syncActiveSection = () => {
+      let current = sections[0].id
+      for (const section of sections) {
+        if (section.getBoundingClientRect().top > offset + 1) break
+        current = section.id
+      }
+      // 「联系我」在页尾，剩余空间可能不足以让标题滚到顶部。
+      if (window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 1) current = "contact"
+      setNavigation((prev) => (prev.activeId === current ? prev : navigationFor(current)))
+    }
+
     const onScroll = () => {
-      // 点击滚动途中：保持点击时设定的高亮，不被途经分类覆盖；滚动停止后解锁
-      if (isClickScrolling.current) {
-        armUnlock()
+      if (settleTimer.current === undefined) {
+        syncActiveSection()
         return
       }
-      const main = document.getElementById("main")
-      if (!main) return
-      let current: number | null = null
-      for (const child of Array.from(main.children)) {
-        if (/^\d+$/.test(child.id) && child.getBoundingClientRect().top < 100) {
-          current = Number(child.id)
-        }
-      }
-      if (current !== null) setActiveId(current)
+      // 点击平滑滚动时跳过途经的分类，停止后再同步，兼容用户中途打断。
+      window.clearTimeout(settleTimer.current)
+      settleTimer.current = window.setTimeout(() => {
+        settleTimer.current = undefined
+        syncActiveSection()
+      }, 150)
     }
-    window.addEventListener("scroll", onScroll)
+
+    // 浏览器负责锚点定位，首次渲染后同步已经发生的滚动。
+    const frame = window.requestAnimationFrame(syncActiveSection)
+    window.addEventListener("scroll", onScroll, { passive: true })
+    window.addEventListener("hashchange", syncActiveSection)
     return () => {
+      window.cancelAnimationFrame(frame)
       window.removeEventListener("scroll", onScroll)
-      clearTimeout(settleTimer.current)
+      window.removeEventListener("hashchange", syncActiveSection)
+      window.clearTimeout(settleTimer.current)
     }
   }, [])
 
-  // 滚动到某分类时，自动展开其所属分组（点击滚动途中跳过，避免打断）
-  useEffect(() => {
-    if (isClickScrolling.current) return
-    const groupIndex = groupOffsets.findIndex(
-      (offset, i) => activeId >= offset && activeId < (groupOffsets[i + 1] ?? Infinity)
-    )
-    if (groupIndex >= 0) setOpenGroup(groupIndex)
-  }, [activeId, groupOffsets])
-
-  const toggleGroup = (index: number) => setOpenGroup((prev) => (prev === index ? -1 : index))
-
-  const handleCategoryClick = (flatIndex: number) => {
-    isClickScrolling.current = true
-    setActiveId(flatIndex)
-    scrollToAnchor(String(flatIndex))
-    armUnlock() // 兜底：若目标已在视口内、不产生滚动，也能解除锁定
-    onLinkClick?.()
+  const toggleSection = (sectionId: string) => {
+    setNavigation((prev) => ({ ...prev, openSectionId: prev.openSectionId === sectionId ? null : sectionId }))
   }
 
-  const handleContactClick = () => {
-    scrollToAnchor("contact")
+  const handleAnchorClick = (id: string) => {
+    const target = document.getElementById(id)
+    if (!target) return
+    // 保留当前展开的分组，避免收起动画测量高度时打断页面的平滑滚动。
+    setNavigation((prev) => ({ ...prev, activeId: id }))
+    window.history.replaceState(window.history.state, "", `#${id}`)
+    // 已在目标位置时不会触发 scroll，也要解除锁定。
+    window.clearTimeout(settleTimer.current)
+    settleTimer.current = window.setTimeout(() => {
+      settleTimer.current = undefined
+    }, 150)
+    target.scrollIntoView({ behavior: "smooth" })
     onLinkClick?.()
   }
 
@@ -142,33 +133,31 @@ export function Sidebar({ onLinkClick }: SidebarProps) {
     <nav className="flex h-screen w-full flex-col flex-nowrap bg-background px-4 pt-16 font-semibold sm:w-60 sm:bg-background sm:px-6 sm:pb-6 sm:pt-0">
       <div className="mx-6 hidden sm:flex sm:h-14 sm:items-center sm:gap-2">
         <Image
-          src="/logo.png"
+          src={siteConfig.logo}
           alt="Logo"
           width={28}
           height={28}
           className="overflow-hidden border border-slate-600 object-fill"
         />
-        <h2 className="text-lg font-semibold tracking-tight">独立掘金网</h2>
+        <h2 className="text-lg font-semibold tracking-tight">{siteConfig.name}</h2>
       </div>
       <div className="flex-start relative z-40 flex min-h-0 w-full flex-1 flex-col overflow-y-auto overflow-x-hidden rounded pt-4 opacity-100">
         <div className="space-y-1 pb-12 pt-2">
-          {groups.map((group, groupIndex) => {
-            const Icon = groupIcons[group.icon] ?? Compass
-            const open = openGroup === groupIndex
-            // 只有一个二级分类时，分组头即叶子：无箭头、点击直接跳转
-            const isLeaf = group.children.length === 1
-            const groupOffset = groupOffsets[groupIndex]
+          {navSections.map((section) => {
+            const Icon = groupIcons[section.icon]
+            const isGroup = isNavGroup(section)
+            const open = openSectionId === section.id
             return (
-              <div key={group.title}>
-                {/* 顶级分组头：叶子直接跳转，否则展开/收起（手风琴） */}
+              <div key={section.id}>
+                {/* 顶级导航项：独立分类直接跳转，二级分组展开/收起（手风琴） */}
                 <NavItem
-                  active={isLeaf && activeId === groupOffset}
-                  onClick={() => (isLeaf ? handleCategoryClick(groupOffset) : toggleGroup(groupIndex))}
+                  active={!isGroup && activeId === section.id}
+                  onClick={() => (isGroup ? toggleSection(section.id) : handleAnchorClick(section.id))}
                 >
                   <div className="flex items-center gap-3 p-2 text-sm">
                     <Icon className="h-5 w-5 shrink-0" />
-                    <span className="flex-1 truncate">{group.title}</span>
-                    {!isLeaf && (
+                    <span className="flex-1 truncate">{section.title}</span>
+                    {isGroup && (
                       <ChevronDown
                         className={`h-4 w-4 shrink-0 transition-transform duration-200 ${open ? "" : "-rotate-90"}`}
                       />
@@ -177,7 +166,7 @@ export function Sidebar({ onLinkClick }: SidebarProps) {
                 </NavItem>
                 {/* 二级分类列表 */}
                 <AnimatePresence initial={false}>
-                  {!isLeaf && open && (
+                  {isGroup && open && (
                     <motion.div
                       initial={{ height: 0, opacity: 0 }}
                       animate={{ height: "auto", opacity: 1 }}
@@ -185,20 +174,17 @@ export function Sidebar({ onLinkClick }: SidebarProps) {
                       transition={{ duration: 0.2 }}
                       className="overflow-hidden"
                     >
-                      {group.children.map((child, childIndex) => {
-                        const flatIndex = groupOffsets[groupIndex] + childIndex
-                        return (
-                          <NavItem
-                            key={child.title}
-                            active={activeId === flatIndex}
-                            onClick={() => handleCategoryClick(flatIndex)}
-                          >
-                            <div className="flex items-center p-2 pl-10 text-sm">
-                              <span className="truncate">{child.title}</span>
-                            </div>
-                          </NavItem>
-                        )
-                      })}
+                      {section.children.map((child) => (
+                        <NavItem
+                          key={child.id}
+                          active={activeId === child.id}
+                          onClick={() => handleAnchorClick(child.id)}
+                        >
+                          <div className="flex items-center p-2 pl-10 text-sm">
+                            <span className="truncate">{child.title}</span>
+                          </div>
+                        </NavItem>
+                      ))}
                     </motion.div>
                   )}
                 </AnimatePresence>
@@ -206,7 +192,7 @@ export function Sidebar({ onLinkClick }: SidebarProps) {
             )
           })}
           {/* 联系我 */}
-          <NavItem onClick={handleContactClick}>
+          <NavItem active={activeId === "contact"} onClick={() => handleAnchorClick("contact")}>
             <div className="flex items-center gap-3 p-2 text-sm">
               <Mail className="h-5 w-5 shrink-0" />
               <span className="flex-1 truncate">联系我</span>

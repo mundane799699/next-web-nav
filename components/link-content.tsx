@@ -4,34 +4,32 @@ import Image from "next/image"
 import Link from "next/link"
 
 import { HoverEffect } from "@/components/ui/card-hover-effect"
-import { getAllCategories } from "@/config/site"
-import { useConfigStore } from "@/stores"
+import { navCategories, siteConfig } from "@/config/site"
 
 export function LinkContent() {
-  const { groups } = useConfigStore()
-  // 拍平成二级分类，保持与侧边栏一致的扁平序号作为锚点 id
-  const categories = getAllCategories(groups)
-
   return (
     <div className="w-full pb-96 pt-4">
       <div id="main" className="mx-auto w-full px-4 md:px-6">
-        {categories.map((category, index) => {
-          return (
-            <div id={String(index)} key={index} className="mb-12">
-              <div className="my-4">
-                <h1 className="mb-2 text-2xl font-bold text-primary/80 sm:text-3xl">{category.title}</h1>
-              </div>
-              <HoverEffect items={category.items} />
+        {navCategories.map((category) => (
+          <section
+            id={category.id}
+            data-nav-category={category.id}
+            key={category.id}
+            className="mb-12 scroll-mt-[99px]"
+          >
+            <div className="my-4">
+              <h1 className="mb-2 text-2xl font-bold text-primary/80 sm:text-3xl">{category.title}</h1>
             </div>
-          )
-        })}
-        <div id="contact" className="mb-12">
+            <HoverEffect items={category.items} />
+          </section>
+        ))}
+        <section id="contact" className="mb-12 scroll-mt-[99px]">
           <div className="my-4">
             <h1 className="mb-2 text-2xl font-bold text-primary/80 sm:text-3xl">联系我</h1>
           </div>
           <div>
             你可以通过
-            <Link href="mailto:zfyoung799699@gmail.com" target="_blank" rel="noreferrer">
+            <Link href={`mailto:${siteConfig.contact.email}`} target="_blank" rel="noreferrer">
               <span className="px-3 underline hover:text-purple-500">Email</span>
             </Link>
             或者
@@ -40,15 +38,15 @@ export function LinkContent() {
           </div>
           <div>
             <Image
-              src="/weixin.jpg"
+              src={siteConfig.contact.wechatQr}
               className="float-left md:w-1/4"
-              alt="kk想当程序员"
+              alt={siteConfig.contact.wechatAlt}
               width={318}
               height={318}
               unoptimized
             />
           </div>
-        </div>
+        </section>
       </div>
     </div>
   )

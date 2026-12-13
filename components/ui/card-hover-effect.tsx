@@ -5,7 +5,7 @@ import Image from "next/image"
 import Link from "next/link"
 import { useCallback, useState } from "react"
 
-export const HoverEffect = ({ items, className }: { items: NavLink[]; className?: string }) => {
+export const HoverEffect = ({ items, className }: { items: readonly NavLink[]; className?: string }) => {
   const [copiedIndex, setCopiedIndex] = useState<number | null>(null)
 
   const handleCopy = useCallback((e: React.MouseEvent, link: string, idx: number) => {
@@ -21,11 +21,7 @@ export const HoverEffect = ({ items, className }: { items: NavLink[]; className?
     <div className={cn("grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3", className)}>
       {items.map((item, idx) => (
         <div key={item.link}>
-          <Link
-            href={item?.link}
-            className="group relative block h-full w-full p-2"
-            target="_blank"
-          >
+          <Link href={item?.link} className="group relative block h-full w-full p-2" target="_blank">
             <Card>
               <CardTitle>
                 {item.icon && (

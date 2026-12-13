@@ -8,22 +8,21 @@
 ### 🎯 核心功能
 - 📱 完美的响应式设计，支持各种设备
 - 🔍 快速的站内实时搜索
-- ⚙️ 可视化的导航数据管理界面
-- 💾 本地数据持久化存储
+- ⚙️ 按分组维护导航数据
+- 🔗 支持分享分类链接
 - 🌓 优雅的明暗主题切换
 
 ### 💡 用户体验
 - 🎨 现代化的 UI 设计
 - ⚡ 快速的页面加载和响应
 - 🔄 流畅的动画过渡效果
-- 📝 直观的数据编辑界面
-- 🛡️ 安全的数据重置确认机制
+- ⌨️ 搜索时用方向键选择站点，按回车打开
 
 ### 🛠️ 技术特点
-- 基于 Next.js 14 构建
+- 基于 Next.js 16 构建
 - 使用 Tailwind CSS 实现样式
 - 采用 shadcn/ui 组件库
-- 使用 Zustand 管理状态
+- 从静态配置生成侧边栏、分类卡片和搜索结果
 - 支持 TypeScript
 
 ## 效果展示
@@ -80,29 +79,11 @@ yarn dev
 
 ## 自定义导航数据
 
-### 可视化编辑
-1. 点击右上角的设置图标 ⚙️
-2. 在弹出的设置面板中：
-   - ➕ 添加新的分类或链接
-   - ✏️ 编辑现有的分类和链接
-   - 🗑️ 删除不需要的内容
-   - 🔄 一键重置为默认数据
-3. 点击保存即可应用更改
+在 [config/nav](./config/nav) 中找到对应分类，编辑 `items` 数组。每个站点必填 `title` 和 `link`，可选 `desc`、`icon` 和 `tip`。独立分类见 [games.ts](./config/nav/games.ts)，包含二级分类的分组见 [ui-design.ts](./config/nav/ui-design.ts)。
 
-### 数据结构
-```typescript
-interface NavLinkItem {
-  icon: string    // 图标URL
-  title: string   // 标题
-  desc: string    // 描述
-  link: string    // 链接URL
-}
+新增一级导航时，在 [config/site.ts](./config/site.ts) 的 `navSections` 中注册，数组顺序决定展示顺序。分类 ID 用于生成 `/#seo` 这样的分享链接。请使用唯一、稳定的 ID，避开 `main` 和 `contact`。
 
-interface NavCategory {
-  title: string        // 分类名称
-  items: NavLinkItem[] // 分类下的链接列表
-}
-```
+搜索优先匹配完整站名，再匹配站名前缀、标题中的其他位置、分类、网址和描述。用 Node.js 22.18+ 或 24 运行 `pnpm test` 可验证排序规则。
 
 ## 部署指南
 

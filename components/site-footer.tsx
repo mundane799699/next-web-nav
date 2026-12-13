@@ -1,3 +1,7 @@
+import { siteConfig } from "@/config/site"
+
+const siteHostname = new URL(siteConfig.url).hostname
+
 export function SiteFooter() {
   return (
     <div className="relative mx-auto w-full text-sm md:px-6">
@@ -8,7 +12,7 @@ export function SiteFooter() {
             <div className="w-full px-4 md:w-auto">
               <div className="mb-2 text-center md:mb-0 md:text-left">
                 <span className="text-blueGray-500 py-1 text-center text-sm font-semibold md:text-left">
-                  © {new Date().getFullYear()} indiegolden.com All Rights Reserved.
+                  © {new Date().getFullYear()} {siteHostname} All Rights Reserved.
                 </span>
               </div>
             </div>
