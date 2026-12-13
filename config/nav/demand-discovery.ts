@@ -36,6 +36,12 @@ export const demandDiscoverySection: NavLeafSection = {
       link: "https://ppop123.github.io/ai-tools-radar"
     },
     {
+      title: "每天都有新网站和 SaaS 产品上线 · New Site Radar",
+      icon: "/icons/newsiteradar.app.svg",
+      desc: "发现本周上线的新网站、SaaS 产品和初创企业。每天浏览已上线的域名，按类别、顶级域名或支付技术栈筛选，并追踪新兴细分领域。",
+      link: "https://newsiteradar.app"
+    },
+    {
       title: "Starter Story",
       icon: "/icons/starterstory_favicon.ico",
       desc: "Explore thousands of real, profitable businesses — every revenue figure researched and source-checked. Free to explore, filter, and export straight to ChatGPT.",

@@ -15,6 +15,7 @@
     "preview": "next build && next start",
     "test": "node --experimental-strip-types --test tests/*.test.cjs",
     "typecheck": "tsc --noEmit",
+    "add-site": "node scripts/add-site.mjs",
     "format:write": "prettier --write \"**/*.{cjs,mjs,js,cts,mts,ts,jsx,tsx,json,mdx}\" --cache",
     "format:check": "prettier --check \"**/*.{cjs,mjs,js,cts,mts,ts,jsx,tsx,json,mdx}\" --cache"
   },
