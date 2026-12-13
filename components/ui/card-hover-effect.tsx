@@ -1,8 +1,8 @@
 import { NavLink } from "@/config/site"
+import { getOutboundLinkProps } from "@/lib/outbound-link"
 import { cn } from "@/lib/utils"
 import { Check, Copy } from "lucide-react"
 import Image from "next/image"
-import Link from "next/link"
 import { useCallback, useState } from "react"
 
 export const HoverEffect = ({ items, className }: { items: readonly NavLink[]; className?: string }) => {
@@ -19,40 +19,43 @@ export const HoverEffect = ({ items, className }: { items: readonly NavLink[]; c
 
   return (
     <div className={cn("grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3", className)}>
-      {items.map((item, idx) => (
-        <div key={item.link}>
-          <Link href={item?.link} className="group relative block h-full w-full p-2" target="_blank">
-            <Card>
-              <CardTitle>
-                {item.icon && (
-                  <Image
-                    src={item.icon}
-                    className="overflow-hidden rounded-lg object-fill"
-                    alt=""
-                    width={40}
-                    height={40}
-                    unoptimized
-                  />
+      {items.map((item, idx) => {
+        const { href, rel } = getOutboundLinkProps(item)
+        return (
+          <div key={item.link}>
+            <a href={href} rel={rel} className="group relative block h-full w-full p-2" target="_blank">
+              <Card>
+                <CardTitle>
+                  {item.icon && (
+                    <Image
+                      src={item.icon}
+                      className="overflow-hidden rounded-lg object-fill"
+                      alt=""
+                      width={40}
+                      height={40}
+                      unoptimized
+                    />
+                  )}
+                  {item.title}
+                </CardTitle>
+                {item.desc && <CardDescription>{item.desc}</CardDescription>}
+                {item.tip && (
+                  <div className="mt-3 flex items-center gap-1.5">
+                    <CardTip>{item.tip}</CardTip>
+                    <button
+                      onClick={(e) => handleCopy(e, item.link, idx)}
+                      className="inline-flex items-center rounded-md p-1 text-muted-foreground transition-colors hover:bg-primary/10 hover:text-primary"
+                      title="复制"
+                    >
+                      {copiedIndex === idx ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}
+                    </button>
+                  </div>
                 )}
-                {item.title}
-              </CardTitle>
-              {item.desc && <CardDescription>{item.desc}</CardDescription>}
-              {item.tip && (
-                <div className="mt-3 flex items-center gap-1.5">
-                  <CardTip>{item.tip}</CardTip>
-                  <button
-                    onClick={(e) => handleCopy(e, item.link, idx)}
-                    className="inline-flex items-center rounded-md p-1 text-muted-foreground transition-colors hover:bg-primary/10 hover:text-primary"
-                    title="复制"
-                  >
-                    {copiedIndex === idx ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}
-                  </button>
-                </div>
-              )}
-            </Card>
-          </Link>
-        </div>
-      ))}
+              </Card>
+            </a>
+          </div>
+        )
+      })}
     </div>
   )
 }

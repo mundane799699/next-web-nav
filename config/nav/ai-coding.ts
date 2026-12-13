@@ -39,7 +39,8 @@ export const aiCodingSection: NavLeafSection = {
       title: "兔小店",
       icon: "/icons/store.tu-zi.com-favicon-large.ico",
       desc: "提供claude code、codex、gemini、cursor、gpt账号、google账户等账号购买服务。",
-      link: "https://store.tu-zi.com"
+      link: "https://store.tu-zi.com",
+      rel: "nofollow"
     },
     {
       title: "CodeProxy",
@@ -57,7 +58,8 @@ export const aiCodingSection: NavLeafSection = {
       title: "GamsGo以更低价格共享高级订阅",
       icon: "/icons/www.gamsgo.com-favicon-large.ico",
       desc: "在 GamsGo.com 购买便宜、稳定的 Netflix 帐户，自动交付，Netflix 高级会员帐户和订阅帐户，以最便宜的价格出售，您可以构建自己的个人文件，享受高清和超高清的无限流媒体。",
-      link: "https://www.gamsgo.com"
+      link: "https://www.gamsgo.com",
+      rel: "nofollow"
     },
     {
       title: "土区半价订阅ChatGPT Plus",
@@ -69,25 +71,29 @@ export const aiCodingSection: NavLeafSection = {
       title: "APP喵的小店 - 链动小铺",
       icon: "/icons/pay.ldxp.ico",
       desc: "gpt plus成品号",
-      link: "https://pay.ldxp.cn/shop/LKTZE76P"
+      link: "https://pay.ldxp.cn/shop/LKTZE76P",
+      rel: "nofollow"
     },
     {
       title: "GPT Team 团队席位（质保）",
       icon: "/icons/shop.cursorvip.com-favicon-large.ico",
       desc: "GPT Team 团队席位（质保） - 一颗苹果",
-      link: "https://shop.cursorvip.com"
+      link: "https://shop.cursorvip.com",
+      rel: "nofollow"
     },
     {
       title: "性价比稳定撸空投AI智能体跨境电商账号",
       icon: "/icons/web3chirou.com-favicon-large.ico",
       desc: "性价比稳定撸空投AI智能体跨境电商账号",
-      link: "https://web3chirou.com"
+      link: "https://web3chirou.com",
+      rel: "nofollow"
     },
     {
       title: "ChatGPT 团队席位",
       icon: "/icons/chatgpt.com-favicon-large.ico",
       desc: "ChatGPT Business Team 支付开通页面",
-      link: "https://gpt.xheai.cc"
+      link: "https://gpt.xheai.cc",
+      rel: "nofollow"
     },
     {
       title: "kimik3 — Free Kimi K3 Chat, Pricing & Prompts Guide",

@@ -10,6 +10,7 @@ import { gamesSection } from "./nav/games"
 import { growthSeoSection } from "./nav/growth-seo"
 import { inspirationSection } from "./nav/inspiration"
 import { learningSection } from "./nav/learning"
+import { networkEnvSection } from "./nav/network-env"
 import { uiDesignSection } from "./nav/ui-design"
 
 export type {
@@ -19,6 +20,7 @@ export type {
   NavIconName,
   NavLeafSection,
   NavLink,
+  NavLinkRel,
   NavSection,
   NavUrl
 } from "@/types/nav"
@@ -57,6 +59,7 @@ export const navSections: readonly NavSection[] = [
   uiDesignSection,
   growthSeoSection,
   deployOpsSection,
+  networkEnvSection,
   learningSection,
   directoriesSection
 ]

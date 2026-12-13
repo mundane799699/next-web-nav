@@ -8,6 +8,7 @@ export const NAV_ICON_NAMES = [
   "Palette",
   "Megaphone",
   "Rocket",
+  "Globe",
   "GraduationCap",
   "Compass"
 ] as const
@@ -16,6 +17,9 @@ export type NavIconName = (typeof NAV_ICON_NAMES)[number]
 
 /** 合法的导航链接或站内资源路径 */
 export type NavUrl = `https://${string}` | `http://${string}` | `/${string}`
+
+/** 外链 SEO 关系策略（默认不填表示普通编辑推荐 dofollow，仅附加 noopener 并保留 Referrer） */
+export type NavLinkRel = "nofollow" | "sponsored"
 
 /** 单个导航站点条目 */
 export interface NavLink {
@@ -29,6 +33,10 @@ export interface NavLink {
   icon?: NavUrl
   /** 额外提示标签（展示提示文案与快捷复制按钮，如微信打开提示） */
   tip?: string
+  /** 外链 SEO 策略：返佣/推广标 "sponsored"，不背书资源标 "nofollow"，默认 dofollow */
+  rel?: NavLinkRel
+  /** 是否附加 utm_source（默认按外链规则自动判断；设为 true/false 可手动覆盖） */
+  utm?: boolean
 }
 
 /** 单个分类区块：包含唯一标识、标题与一组导航站点 */

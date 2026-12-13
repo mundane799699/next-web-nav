@@ -4,6 +4,7 @@ import { useTheme } from "next-themes"
 
 import { navCategories, type FlatNavCategory, type NavLink } from "@/config/site"
 import { searchNav } from "@/lib/nav-search"
+import { buildOutboundHref } from "@/lib/outbound-link"
 import { CommandEmpty, CommandGroup, CommandItem, CommandList, CommandSeparator } from "@/components/ui/command"
 
 const themes = [
@@ -43,7 +44,7 @@ export function SearchResults({ onClose }: { onClose: () => void }) {
         value={id}
         onSelect={() => {
           onClose()
-          window.open(item.link, "_blank")
+          window.open(buildOutboundHref(item), "_blank", "noopener")
         }}
       >
         <Circle className="mr-2 h-3 w-3 shrink-0" />

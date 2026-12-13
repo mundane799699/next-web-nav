@@ -39,13 +39,13 @@ export function SiteHeader({ onMenuClick }: SiteHeaderProps) {
             >
               搜索网站...
             </Button>
-            <Link href={siteConfig.links.chromeExtension} target="_blank" rel="noreferrer">
+            <Link href={siteConfig.links.chromeExtension} target="_blank" rel="noopener">
               <Button className="rounded-full" variant="ghost" size="sm">
                 <Puzzle className="mr-1 h-4 w-4" />
                 <span className="hidden sm:inline">配套浏览器插件</span>
               </Button>
             </Link>
-            <Link href={siteConfig.links.twitter} target="_blank" rel="noreferrer">
+            <Link href={siteConfig.links.twitter} target="_blank" rel="noopener">
               <Button className="rounded-full" variant="ghost" size="icon">
                 <Icons.twitter className="h-5 w-5 fill-current" />
                 <span className="sr-only">Twitter</span>

@@ -10,6 +10,7 @@ import {
   Compass,
   Copy,
   Gamepad2,
+  Globe,
   GraduationCap,
   Lightbulb,
   LucideIcon,
@@ -42,6 +43,7 @@ const groupIcons: Record<NavIconName, LucideIcon> = {
   Megaphone,
   Palette,
   Rocket,
+  Globe,
   GraduationCap,
   Compass
 }
