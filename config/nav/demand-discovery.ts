@@ -120,6 +120,12 @@ export const demandDiscoverySection: NavLeafSection = {
       link: "https://en.softonic.com"
     },
     {
+      title: "Capterra",
+      icon: "/icons/www.capterra.com.ico",
+      desc: "全球知名的企业软件与 SaaS 评测对比平台，收录海量软件分类与数百万条真实用户评价，适合分析竞品和通过差评挖掘细分需求。",
+      link: "https://www.capterra.com"
+    },
+    {
       title: "AI Graveyard",
       icon: "/icons/dang.ai-favicon-large.ico",
       desc: "The AI industry moves fast, here's a list of legacy AI tools and services that didn't make the cut. A tribute to AI and creators building in the AI space.",
