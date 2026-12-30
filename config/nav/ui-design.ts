@@ -101,7 +101,7 @@ export const uiDesignSection: NavGroupSection = {
         },
         {
           title: "Ideogram",
-          icon: "/icons/ideogram.ai-favicon-large.ico",
+          icon: "/icons/ideogram.ai.svg",
           desc: "Generate stunning images, explore creative ideas, and turn inspiration into reality with Ideogram.",
           link: "https://ideogram.ai"
         },
